@@ -1,0 +1,67 @@
+/*
+
+package main
+
+import (
+	"encoding/json"
+	"log"
+	"net/http"
+	"strings"
+)
+
+func (cfg *apiConfig) handleValidateChirp(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		Body string `json:"body"`
+	}
+
+	params := parameters{}
+	err := json.NewDecoder(r.Body).Decode(&params)
+	if err != nil {
+		log.Printf("Error decoding parameters: %s", err)
+		respondWithError(w, http.StatusInternalServerError, "Something went wrong")
+		return
+	}
+
+	const maxChirpLength = 140
+	if len(params.Body) > maxChirpLength {
+		respondWithError(w, http.StatusBadRequest, "Chirp is too long")
+		return
+	}
+
+	type returnVal struct {
+		Valid       bool   `json:"valid"`
+		CleanedBody string `json:"cleaned_body"`
+	}
+	words := strings.Split(params.Body, " ")
+	cleanedBody := filterWords(words)
+	respondWithJSON(w, http.StatusOK, returnVal{Valid: true, CleanedBody: strings.Join(cleanedBody, " ")})
+}
+
+func respondWithError(w http.ResponseWriter, code int, msg string) {
+	type returnErr struct {
+		Error string `json:"error"`
+	}
+	respondWithJSON(w, code, returnErr{Error: msg})
+}
+
+func respondWithJSON(w http.ResponseWriter, code int, payload any) {
+	w.Header().Set("Content-Type", "application/json")
+	dat, err := json.Marshal(payload)
+	if err != nil {
+		log.Printf("Error marshalling JSON: %s", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	w.WriteHeader(code)
+	w.Write(dat)
+}
+
+func filterWords(words []string) []string {
+	for i := 0; i < len(words); i++ {
+		if strings.ToLower(words[i]) == "kerfuffle" || strings.ToLower(words[i]) == "sharbert" || strings.ToLower(words[i]) == "fornax" {
+			words[i] = "****"
+		}
+	}
+	return words
+}
+*/
