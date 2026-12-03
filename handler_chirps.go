@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Jason-M5/chirpy/internal/auth"
 	"github.com/Jason-M5/chirpy/internal/database"
 	"github.com/google/uuid"
 )
@@ -27,19 +28,27 @@ func respondWithChirp(w http.ResponseWriter, code int, chirp Chirp) {
 func (cfg *apiConfig) handleChirps(w http.ResponseWriter, r *http.Request) {
 
 	type parameters struct {
-		Body   string    `json:"body"`
-		UserID uuid.UUID `json:"user_id"`
+		Body string `json:"body"`
+	}
+
+	token, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "Unauthorized")
+		return
+	}
+	userID, err := auth.ValidateJWT(token, cfg.tokenSecret)
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "Unauthorized")
+		return
 	}
 
 	params := parameters{}
-	err := json.NewDecoder(r.Body).Decode(&params)
-	if err != nil {
-		log.Printf("Error decoding parameters: %s", err)
-		respondWithError(w, http.StatusInternalServerError, "Something went wrong")
+	if err := json.NewDecoder(r.Body).Decode(&params); err != nil {
+		respondWithError(w, http.StatusBadRequest, "Invalid request body")
 		return
 	}
 	fmt.Println(params)
-	fmt.Println(params.UserID)
+	fmt.Println(userID)
 	fmt.Println(params.Body)
 	fmt.Println("--------------------------------")
 
@@ -59,7 +68,7 @@ func (cfg *apiConfig) handleChirps(w http.ResponseWriter, r *http.Request) {
 
 	chirp, err := cfg.db.CreateChirp(r.Context(), database.CreateChirpParams{
 		Body:   strings.Join(cleanedBody, " "),
-		UserID: params.UserID,
+		UserID: userID,
 	})
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Failed to create chirp")
